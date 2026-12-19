@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>Inventory MS</h2>
+        <a href="/">Dashboard</a>
+        <a href="/products">Products</a>
+        <a href="/customers">Customers</a>
+        <a href="/orders">Orders</a>
+        <a href="/order_history">Order History</a>
+        <a href="/reports">Reports</a>
+    </div>
+
+    <div class="main-content">
+
+        <h1>Order History</h1>
+        <p>Complete record of order activities.</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>History ID</th>
+                    <th>Order ID</th>
+                    <th>Event Type</th>
+                    <th>Order Status</th>
+                    <th>Total Amount</th>
+                    <th>Event Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in history %}
+                <tr>
+                    <td>{{ item.history_id }}</td>
+                    <td>{{ item.order_id }}</td>
+                    <td>{{ item.event_type }}</td>
+                    <td>{{ item.status }}</td>
+                    <td>₹{{ item.total_amount }}</td>
+                    <td>{{ item.event_time }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6">No order history available.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orders Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>Inventory MS</h2>
+        <a href="/">Dashboard</a>
+        <a href="/products">Products</a>
+        <a href="/customers">Customers</a>
+        <a href="/orders">Orders</a>
+        <a href="/order_history">Order History</a>
+        <a href="/reports">Reports</a>
+    </div>
+
+    <div class="main-content">
+
+        <h1>Orders Management</h1>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="form-container">
+            <h2>Place New Order</h2>
+
+            <form action="/place_order" method="POST">
+
+                <label>Select Customer</label>
+                <select name="customer_id" required>
+                    <option value="">Choose Customer</option>
+                    {% for customer in customers %}
+                    <option value="{{ customer.customer_id }}">
+                        {{ customer.customer_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <label>Select Product</label>
+                <select name="product_id" required>
+                    <option value="">Choose Product</option>
+                    {% for product in products %}
+                    <option value="{{ product.product_id }}">
+                        {{ product.product_name }} - ₹{{ product.price }}
+                        (Stock: {{ product.stock_quantity }})
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <label>Quantity</label>
+                <input
+                    type="number"
+                    name="quantity"
+                    placeholder="Enter Quantity"
+                    min="1"
+                    required
+                >
+
+                <button type="submit">Place Order</button>
+
+            </form>
+        </div>
+
+        <h2>All Orders</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Total Amount</th>
+                    <th>Status</th>
+                    <th>Failure Reason</th>
+                    <th>Order Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>{{ order.order_id }}</td>
+                    <td>{{ order.customer_name }}</td>
+                    <td>{{ order.product_name }}</td>
+                    <td>{{ order.quantity }}</td>
+                    <td>₹{{ order.total_amount }}</td>
+                    <td>{{ order.status }}</td>
+                    <td>{{ order.failure_reason or '-' }}</td>
+                    <td>{{ order.order_time }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8">No orders found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Reports</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>Inventory MS</h2>
+        <a href="/">Dashboard</a>
+        <a href="/products">Products</a>
+        <a href="/customers">Customers</a>
+        <a href="/orders">Orders</a>
+        <a href="/order_history">Order History</a>
+        <a href="/reports">Reports</a>
+    </div>
+
+    <div class="main-content">
+
+        <h1>Inventory Reports</h1>
+        <p>Sales and stock performance overview.</p>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>Total Sales</h3>
+                <h2>₹{{ total_sales }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Successful Orders</h3>
+                <h2>{{ total_orders }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Failed Orders</h3>
+                <h2>{{ failed_orders }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Low Stock Items</h3>
+                <h2>{{ low_stock|length }}</h2>
+            </div>
+
+        </div>
+
+        <h2>Low Stock Products Report</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Product ID</th>
+                    <th>Product Name</th>
+                    <th>Price</th>
+                    <th>Available Stock</th>
+                    <th>Minimum Threshold</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for product in low_stock %}
+                <tr>
+                    <td>{{ product.product_id }}</td>
+                    <td>{{ product.product_name }}</td>
+                    <td>₹{{ product.price }}</td>
+                    <td>{{ product.stock_quantity }}</td>
+                    <td>{{ product.low_stock_threshold }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5">No low stock products found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+</body>
+</html>

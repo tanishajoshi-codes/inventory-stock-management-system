@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customers Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <h2>Inventory MS</h2>
+        <a href="/">Dashboard</a>
+        <a href="/products">Products</a>
+        <a href="/customers">Customers</a>
+        <a href="/orders">Orders</a>
+        <a href="/order_history">Order History</a>
+        <a href="/reports">Reports</a>
+    </div>
+
+    <div class="main-content">
+
+        <h1>Customers Management</h1>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="form-container">
+            <h2>Add New Customer</h2>
+
+            <form action="/add_customer" method="POST">
+
+                <input type="text" name="customer_name"
+                       placeholder="Customer Name" required>
+
+                <input type="email" name="email"
+                       placeholder="Email Address">
+
+                <input type="text" name="phone"
+                       placeholder="Phone Number">
+
+                <input type="text" name="address"
+                       placeholder="Address">
+
+                <button type="submit">Add Customer</button>
+
+            </form>
+        </div>
+
+        <h2>Registered Customers</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Address</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for customer in customers %}
+                <tr>
+                    <td>{{ customer.customer_id }}</td>
+                    <td>{{ customer.customer_name }}</td>
+                    <td>{{ customer.email }}</td>
+                    <td>{{ customer.phone }}</td>
+                    <td>{{ customer.address }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+</body>
+</html>
