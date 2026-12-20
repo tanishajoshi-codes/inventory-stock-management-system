@@ -4,9 +4,26 @@ from pathlib import Path
 from flask import Flask, render_template, request, redirect, url_for, flash
 from dotenv import load_dotenv
 
-from backend.products import get_all_products, add_product, delete_product
-from backend.customers import get_all_customers, add_customer
-from backend.orders import get_all_orders, place_order, get_order_history
+from backend.products import (
+    get_all_products,
+    add_product,
+    update_product,
+    delete_product
+)
+
+from backend.customers import (
+    get_all_customers,
+    add_customer,
+    update_customer,
+    delete_customer
+)
+
+from backend.orders import (
+    get_all_orders,
+    place_order,
+    get_order_history
+)
+
 from backend.reports import (
     get_total_sales,
     get_total_orders,
@@ -14,13 +31,13 @@ from backend.reports import (
     get_low_stock_products
 )
 
-# Load environment variables
+
+# ---------------- CONFIGURATION ----------------
+
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 
-# Initialize Flask application
 app = Flask(__name__)
-
 app.secret_key = os.getenv("FLASK_SECRET_KEY")
 
 
@@ -52,7 +69,6 @@ def products():
 
 @app.route("/add_product", methods=["POST"])
 def add_new_product():
-
     add_product(
         request.form["product_name"],
         request.form["description"],
@@ -65,9 +81,42 @@ def add_new_product():
     return redirect(url_for("products"))
 
 
-@app.route("/delete_product/<int:product_id>")
-def remove_product(product_id):
+@app.route("/edit_product/<int:product_id>", methods=["GET", "POST"])
+def edit_product(product_id):
 
+    product = next(
+        (
+            p for p in get_all_products()
+            if p["product_id"] == product_id
+        ),
+        None
+    )
+
+    if product is None:
+        flash("Product not found!")
+        return redirect(url_for("products"))
+
+    if request.method == "POST":
+        update_product(
+            product_id,
+            request.form["product_name"],
+            request.form["description"],
+            request.form["price"],
+            request.form["stock_quantity"],
+            request.form["low_stock_threshold"]
+        )
+
+        flash("Product updated successfully!")
+        return redirect(url_for("products"))
+
+    return render_template(
+        "edit_product.html",
+        product=product
+    )
+
+
+@app.route("/delete_product/<int:product_id>", methods=["POST"])
+def remove_product(product_id):
     delete_product(product_id)
 
     flash("Product deleted successfully!")
@@ -86,15 +135,57 @@ def customers():
 
 @app.route("/add_customer", methods=["POST"])
 def add_new_customer():
-
     add_customer(
         request.form["customer_name"],
-        request.form["email"],
-        request.form["phone"],
-        request.form["address"]
+        request.form.get("email") or None,
+        request.form.get("phone") or None,
+        request.form.get("address") or None
     )
 
     flash("Customer added successfully!")
+    return redirect(url_for("customers"))
+
+
+# Edit Customer
+@app.route("/edit_customer/<int:customer_id>", methods=["GET", "POST"])
+def edit_customer(customer_id):
+
+    customer = next(
+        (
+            c for c in get_all_customers()
+            if c["customer_id"] == customer_id
+        ),
+        None
+    )
+
+    if customer is None:
+        flash("Customer not found!")
+        return redirect(url_for("customers"))
+
+    if request.method == "POST":
+        update_customer(
+            customer_id,
+            request.form["customer_name"],
+            request.form.get("email") or None,
+            request.form.get("phone") or None,
+            request.form.get("address") or None
+        )
+
+        flash("Customer updated successfully!")
+        return redirect(url_for("customers"))
+
+    return render_template(
+        "edit_customer.html",
+        customer=customer
+    )
+
+
+# Delete Customer
+@app.route("/delete_customer/<int:customer_id>", methods=["POST"])
+def remove_customer(customer_id):
+    delete_customer(customer_id)
+
+    flash("Customer deleted successfully!")
     return redirect(url_for("customers"))
 
 

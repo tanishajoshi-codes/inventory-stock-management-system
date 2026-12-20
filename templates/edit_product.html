@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Product - Inventory MS</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>Edit Product</h2>
+
+        <form method="POST">
+
+            <label>Product Name</label>
+            <input
+                type="text"
+                name="product_name"
+                value="{{ product.product_name }}"
+                required
+            >
+
+            <label>Description</label>
+            <textarea name="description" required>{{ product.description }}</textarea>
+
+            <label>Price (₹)</label>
+            <input
+                type="number"
+                name="price"
+                step="0.01"
+                min="0"
+                value="{{ product.price }}"
+                required
+            >
+
+            <label>Stock Quantity</label>
+            <input
+                type="number"
+                name="stock_quantity"
+                min="0"
+                value="{{ product.stock_quantity }}"
+                required
+            >
+
+            <label>Low Stock Threshold</label>
+            <input
+                type="number"
+                name="low_stock_threshold"
+                min="0"
+                value="{{ product.low_stock_threshold }}"
+                required
+            >
+
+            <button type="submit">Update Product</button>
+
+            <a href="{{ url_for('products') }}">Cancel</a>
+
+        </form>
+
+    </div>
+
+</body>
+</html>
